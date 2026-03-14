@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KangaOefening — Europees Kangoeroe Oefenapp</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#2D6A0F;--green-mid:#3B8A17;--green-light:#5AB027;--green-pale:#EAF5D8;--orange:#F07C2A;--orange-pale:#FEF0E3;--yellow:#F5C842;--red:#D63232;--red-pale:#FEECEC;--blue:#2060C8;--blue-pale:#E8F0FE;--purple:#6B3FA0;--purple-pale:#F3EEFF;--dark:#1A2610;--text:#2C3620;--muted:#7A8C6A;--border:rgba(44,86,16,0.13);--bg:#F4FAF0;--white:#FFFFFF;--radius:14px;--radius-lg:20px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.3;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%233B8A17' fill-opacity='0.06'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/svg%3E");}
+.app{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:1.2rem;}
+.screen{display:none;}.screen.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.4rem;margin-bottom:1rem;box-shadow:0 2px 12px rgba(45,106,15,.06);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:100px;border:1.5px solid var(--border);background:var(--white);color:var(--text);font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;transition:all .18s;text-decoration:none;}
+.btn:hover{background:var(--green-pale);border-color:var(--green-light);color:var(--green);}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green);}.btn-primary:hover{background:var(--green-mid);color:#fff;}
+.btn-red{background:var(--red);color:#fff;border-color:var(--red);}.btn-red:hover{background:#B52A2A;color:#fff;}
+.btn-orange{background:var(--orange);color:#fff;border-color:var(--orange);}.btn-orange:hover{background:#D4681A;color:#fff;}
+.btn-full{width:100%;margin-bottom:8px;}.btn-lg{padding:14px 28px;font-size:16px;}
+.app-title{font-family:'Baloo 2',cursive;font-size:2.6rem;font-weight:800;color:var(--green);line-height:1.1;}
+.app-title span{color:var(--orange);}
+h2{font-family:'Baloo 2',cursive;font-size:1.5rem;font-weight:700;color:var(--dark);margin-bottom:.8rem;}
+h3{font-size:1.1rem;font-weight:800;color:var(--dark);margin-bottom:.5rem;}
+.muted{color:var(--muted);font-size:13px;}
+.lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;}
+input,select{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius);background:#FAFEF7;color:var(--text);font-size:14px;font-family:'Nunito',sans-serif;font-weight:600;margin-bottom:12px;transition:border .18s;outline:none;}
+input:focus,select:focus{border-color:var(--green-light);background:var(--white);}
+.auth-tabs{display:flex;gap:0;margin-bottom:1.2rem;border-radius:100px;background:var(--green-pale);padding:4px;}
+.auth-tab{flex:1;padding:9px;border-radius:100px;border:none;background:none;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;color:var(--muted);transition:all .18s;}
+.auth-tab.active{background:var(--white);color:var(--green);box-shadow:0 1px 6px rgba(0,0,0,.1);}
+.logo-area{text-align:center;padding:2rem 0 1.5rem;}
+.kangaroo{font-size:64px;display:block;margin-bottom:.5rem;animation:bounce 2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.group-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1rem 0;}
+.group-btn{padding:16px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius-lg);border:2px solid var(--border);background:var(--white);cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.04);text-align:center;}
+.group-btn:hover,.group-btn.sel{background:var(--green-pale);border-color:var(--green);transform:translateY(-3px);box-shadow:0 6px 18px rgba(45,106,15,.15);}
+.group-num{font-family:'Baloo 2',cursive;font-size:1.7rem;font-weight:800;}
+.group-kname{font-size:11px;font-weight:800;margin-top:1px;}
+.group-info{font-size:10px;color:var(--muted);margin-top:2px;}
+.timer-wrap{margin-bottom:1rem;}
+.timer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.timer-text{font-size:14px;font-weight:800;color:var(--text);}
+.timer-track{height:10px;background:#E8F0E0;border-radius:100px;overflow:hidden;}
+.timer-fill{height:100%;border-radius:100px;background:var(--green);transition:width .5s linear,background .5s;}
+.timer-fill.warn{background:var(--yellow);}.timer-fill.danger{background:var(--red);}
+.prog-wrap{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:1rem;}
+.prog-dot{width:12px;height:12px;border-radius:50%;background:#E0EDD4;flex-shrink:0;transition:background .2s;}
+.prog-dot.done{background:var(--green);}.prog-dot.curr{background:var(--orange);}
+.q-badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:800;background:var(--green-pale);color:var(--green);margin-bottom:10px;}
+.q-text{font-size:17px;font-weight:700;color:var(--dark);line-height:1.6;margin-bottom:18px;}
+.options{display:grid;gap:9px;}
+.opt{padding:13px 16px;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--white);font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;text-align:left;color:var(--text);transition:all .15s;display:flex;align-items:center;gap:10px;}
+.opt-lbl{width:26px;height:26px;border-radius:50%;background:var(--green-pale);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;}
+.opt:hover{background:var(--green-pale);border-color:var(--green-light);}
+.opt.selected{background:var(--green-pale);border-color:var(--green);}.opt.selected .opt-lbl{background:var(--green);color:#fff;}
+.feedback{padding:10px 14px;border-radius:var(--radius);font-size:13px;font-weight:700;margin-top:10px;display:none;}
+.feedback.err{background:var(--red-pale);color:var(--red);}
+.nav-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.2rem;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.2rem;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center;}
+.stat-num{font-family:'Baloo 2',cursive;font-size:1.8rem;font-weight:800;color:var(--green);}
+.stat-lbl{font-size:11px;font-weight:700;color:var(--muted);margin-top:2px;}
+.result-circle{width:110px;height:110px;border-radius:50%;background:var(--green-pale);border:4px solid var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1rem;}
+.result-big{font-family:'Baloo 2',cursive;font-size:2.2rem;font-weight:800;color:var(--green);line-height:1;}
+.result-sub{font-size:11px;font-weight:700;color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:12px;font-weight:800;}
+.badge-green{background:var(--green-pale);color:var(--green);}.badge-orange{background:var(--orange-pale);color:var(--orange);}.badge-red{background:var(--red-pale);color:var(--red);}
+.lb-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.lb-tab{padding:7px 12px;border-radius:100px;border:1.5px solid var(--border);font-size:12px;font-weight:700;cursor:pointer;background:var(--white);color:var(--muted);font-family:'Nunito',sans-serif;transition:all .15s;}
+.lb-tab.active{background:var(--green);border-color:var(--green);color:#fff;}
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.lb-row:last-child{border-bottom:none;}
+.lb-rank{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;background:#E8F0E0;color:var(--muted);}
+.lb-rank.gold{background:#FEF0C0;color:#8A6A00;}.lb-rank.silver{background:#F0F0F0;color:#606060;}.lb-rank.bronze{background:#FEEDE4;color:#8A3A10;}
+.lb-name{flex:1;font-size:14px;font-weight:700;}.lb-score{font-size:16px;font-weight:800;color:var(--green);}
+.lb-self{background:var(--green-pale);border-radius:var(--radius);padding:12px 10px;}
+.review-item{padding:12px 0;border-bottom:1px solid var(--border);}.review-item:last-child{border-bottom:none;}
+.review-q{font-size:13px;color:var(--muted);margin-bottom:5px;}
+.review-ans{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+.hist-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);}.hist-row:last-child{border-bottom:none;}
+.err-msg{color:var(--red);font-size:13px;font-weight:700;margin-bottom:8px;padding:8px 12px;background:var(--red-pale);border-radius:var(--radius);display:none;}
+@media(max-width:650px){.group-grid{grid-template-columns:repeat(2,1fr);}.stats-grid{grid-template-columns:1fr 1fr;}.app-title{font-size:2rem;}.ref-table th,.ref-table td{font-size:11px;padding:7px 8px;}}
+.ref-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;}
+.ref-table thead tr{background:var(--green);}
+.ref-table thead th{color:#fff;font-weight:800;padding:10px 12px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;}
+.ref-table thead th:first-child{border-radius:10px 0 0 0;}
+.ref-table thead th:last-child{border-radius:0 10px 0 0;}
+.ref-table tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+.ref-table tbody tr:hover{background:var(--green-pale);}
+.ref-table tbody tr:last-child{border-bottom:none;}
+.ref-table td{padding:10px 12px;color:var(--text);vertical-align:middle;}
+.ref-table td:first-child{font-weight:800;}
+.ref-level{display:inline-block;padding:2px 9px;border-radius:100px;font-size:11px;font-weight:800;background:var(--orange-pale);color:var(--orange);}
+.ref-school{font-size:12px;color:var(--muted);}
+.ref-qcount{font-size:12px;font-weight:800;color:var(--green);}
+.ref-toggle{background:none;border:1.5px solid var(--border);border-radius:100px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);font-family:'Nunito',sans-serif;transition:all .18s;margin-top:10px;}
+.ref-toggle:hover{background:var(--green-pale);border-color:var(--green);color:var(--green);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="s-welcome" class="screen active">
+  <div class="logo-area">
+    <span class="kangaroo">🦘</span>
+    <div class="app-title">Kanga<span>Oefening</span></div>
+    <p style="color:var(--muted);font-weight:700;margin-top:6px;font-size:14px">Oefen voor het Europees Kangoeroe examen · Groepen 1 t/m 8</p>
+  </div>
+  <div class="card" style="max-width:400px;margin:0 auto">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="showTab('login')">Inloggen</button>
+      <button class="auth-tab" id="tab-reg" onclick="showTab('reg')">Registreren</button>
+    </div>
+    <div id="form-login">
+      <span class="lbl">Gebruikersnaam</span><input id="l-user" placeholder="Jouw gebruikersnaam" autocomplete="username">
+      <span class="lbl">Wachtwoord</span><input id="l-pass" type="password" placeholder="Jouw wachtwoord">
+      <div id="l-err" class="err-msg"></div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">Inloggen →</button>
+    </div>
+    <div id="form-reg" style="display:none">
+      <span class="lbl">Voornaam</span><input id="r-name" placeholder="bijv. Emma">
+      <span class="lbl">Gebruikersnaam</span><input id="r-user" placeholder="Kies een gebruikersnaam">
+      <span class="lbl">Wachtwoord</span><input id="r-pass" type="password" placeholder="Kies een wachtwoord">
+      <span class="lbl">Groep</span>
+      <select id="r-group">
+        <option value="">Kies jouw groep...</option>
+        <option value="1">Groep 1 — Pre-Écolier (leeftijd 4–6)</option>
+        <option value="2">Groep 2 — Écolier (leeftijd 6–8)</option>
+        <option value="3">Groep 3 — Benjamin (leeftijd 8–10)</option>
+        <option value="4">Groep 4 — Cadet (leeftijd 10–12)</option>
+        <option value="5">Groep 5 — Junior (klas 1–2)</option>
+        <option value="6">Groep 6 — Student (klas 3–4)</option>
+        <option value="7">Groep 7 — Finalist (klas 5–6)</option>
+        <option value="8">Groep 8 — Senior (VWO/Universiteit)</option>
+      </select>
+      <div id="r-err" class="err-msg"></div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="doRegister()">Account aanmaken →</button>
+    </div>
+  </div>
+
+  <div class="card" style="max-width:860px;margin:1rem auto 0;">
+    <h3 style="margin-bottom:.3rem">🦘 Europees Kangoeroe — Groepsindeling</h3>
+    <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:10px">Hieronder zie je welk KangaOefening-niveau overeenkomt met het officiële Europees Kangoeroe niveau en de schoolgroep in Nederland.</p>
+    <div style="overflow-x:auto;">
+      <table class="ref-table">
+        <thead><tr><th>App groep</th><th>Kangoeroe niveau</th><th>Schoolniveau (NL)</th><th>Leeftijd</th><th>Vragen</th><th>Tijd</th></tr></thead>
+        <tbody>
+          <tr><td>Groep 1</td><td><span class="ref-level">Pre-Écolier</span></td><td class="ref-school">Groep 1–2</td><td class="ref-school">4–6 jaar</td><td class="ref-qcount">12 vr</td><td class="ref-school">20 min</td></tr>
+          <tr><td>Groep 2</td><td><span class="ref-level">Écolier</span></td><td class="ref-school">Groep 3–4</td><td class="ref-school">6–8 jaar</td><td class="ref-qcount">16 vr</td><td class="ref-school">25 min</td></tr>
+          <tr><td>Groep 3</td><td><span class="ref-level">Benjamin</span></td><td class="ref-school">Groep 5–6</td><td class="ref-school">8–10 jaar</td><td class="ref-qcount">20 vr</td><td class="ref-school">30 min</td></tr>
+          <tr><td>Groep 4</td><td><span class="ref-level">Cadet</span></td><td class="ref-school">Groep 7–8</td><td class="ref-school">10–12 jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+          <tr><td>Groep 5</td><td><span class="ref-level">Junior</span></td><td class="ref-school">Klas 1–2</td><td class="ref-school">12–14 jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+          <tr><td>Groep 6</td><td><span class="ref-level">Student</span></td><td class="ref-school">Klas 3–4</td><td class="ref-school">14–16 jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+          <tr><td>Groep 7</td><td><span class="ref-level">Finalist</span></td><td class="ref-school">Klas 5–6</td><td class="ref-school">16–18 jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+          <tr><td>Groep 8</td><td><span class="ref-level">Senior</span></td><td class="ref-school">VWO / Universiteit</td><td class="ref-school">18+ jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="s-home" class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.2rem;flex-wrap:wrap;gap:10px">
+    <div><div class="app-title" style="font-size:1.8rem">Welkom, <span id="home-name"></span>! 🦘</div><p class="muted" id="home-sub"></p></div>
+    <button class="btn" onclick="doLogout()">Uitloggen</button>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="st-tests">0</div><div class="stat-lbl">Toetsen gedaan</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-best">—</div><div class="stat-lbl">Beste score</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-avg">—</div><div class="stat-lbl">Gemiddeld</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-rank">—</div><div class="stat-lbl">Ranglijst</div></div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn btn-primary btn-lg" onclick="goTo('s-groups')">▶ Oefenen starten</button>
+    <button class="btn" onclick="goTo('s-scores')">📊 Mijn scores</button>
+    <button class="btn" onclick="goTo('s-leaderboard')">🏆 Ranglijst</button>
+    <button class="btn" onclick="goTo('s-print')">📥 Oefensets downloaden</button>
+  </div>
+  <div class="card"><h3 style="margin-bottom:.3rem">Over KangaOefening</h3><p style="font-size:13px;color:var(--muted);line-height:1.6">Oefen voor het Europees Kangoeroe wiskunde examen. Alle groepen 1 t/m 8, meerkeuze- en open vragen, timer en een ranglijst per groep. Vragen zijn in het Nederlands.</p></div>
+</div>
+
+<div id="s-groups" class="screen">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+    <button class="btn" onclick="goTo('s-home')">← Terug</button><h2 style="margin:0">Kies een groepsniveau</h2>
+  </div>
+  <div class="card">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">Kies de groep die je wilt oefenen. Je mag ook een andere groep proberen!</p>
+    <div class="group-grid" id="group-grid"></div>
+    <button class="ref-toggle" onclick="toggleRef()">📋 Toon groepsindeling referentie</button>
+    <div id="ref-panel" style="display:none;margin-top:12px;overflow-x:auto;">
+      <table class="ref-table">
+        <thead><tr><th>App groep</th><th>Kangoeroe niveau</th><th>Schoolniveau (NL)</th><th>Leeftijd</th><th>Vragen</th><th>Tijd</th></tr></thead>
+        <tbody>
+          <tr><td>Groep 1</td><td><span class="ref-level">Pre-Écolier</span></td><td class="ref-school">Groep 1–2</td><td class="ref-school">4–6 jaar</td><td class="ref-qcount">12 vr</td><td class="ref-school">20 min</td></tr>
+          <tr><td>Groep 2</td><td><span class="ref-level">Écolier</span></td><td class="ref-school">Groep 3–4</td><td class="ref-school">6–8 jaar</td><td class="ref-qcount">16 vr</td><td class="ref-school">25 min</td></tr>
+          <tr><td>Groep 3</td><td><span class="ref-level">Benjamin</span></td><td class="ref-school">Groep 5–6</td><td class="ref-school">8–10 jaar</td><td class="ref-qcount">20 vr</td><td class="ref-school">30 min</td></tr>
+          <tr><td>Groep 4</td><td><span class="ref-level">Cadet</span></td><td class="ref-school">Groep 7–8</td><td class="ref-school">10–12 jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+          <tr><td>Groep 5</td><td><span class="ref-level">Junior</span></td><td class="ref-school">Klas 1–2</td><td class="ref-school">12–14 jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+          <tr><td>Groep 6</td><td><span class="ref-level">Student</span></td><td class="ref-school">Klas 3–4</td><td class="ref-school">14–16 jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+          <tr><td>Groep 7</td><td><span class="ref-level">Finalist</span></td><td class="ref-school">Klas 5–6</td><td class="ref-school">16–18 jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+          <tr><td>Groep 8</td><td><span class="ref-level">Senior</span></td><td class="ref-school">VWO / Universiteit</td><td class="ref-school">18+ jaar</td><td class="ref-qcount">24 vr</td><td class="ref-school">40 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="s-test" class="screen">
+  <div class="timer-wrap">
+    <div class="timer-top"><span class="muted" id="test-label"></span><span class="timer-text" id="timer-txt">40:00</span></div>
+    <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+  </div>
+  <div class="prog-wrap" id="prog-wrap"></div>
+  <div class="card">
+    <div class="q-badge" id="q-badge">Vraag 1 van 24</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="q-opts"></div>
+    <div id="q-open" style="display:none"><input id="open-ans" type="number" placeholder="Typ jouw antwoord hier..." step="any"></div>
+    <div class="feedback err" id="q-feedback"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <button class="btn btn-red" onclick="abandonTest()">✕ Stoppen</button>
+    <button class="btn btn-primary btn-lg" id="btn-next" onclick="nextQ()">Volgende →</button>
+  </div>
+</div>
+
+<div id="s-result" class="screen">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+    <button class="btn" onclick="goTo('s-home')">← Home</button><h2 style="margin:0">Resultaat</h2>
+  </div>
+  <div class="card" style="text-align:center">
+    <div class="result-circle"><div class="result-big" id="res-score"></div><div class="result-sub" id="res-sub"></div></div>
+    <h3 id="res-grade" style="font-size:1.3rem;margin-bottom:6px"></h3>
+    <p class="muted" id="res-msg" style="margin-bottom:1.2rem"></p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="startTest(currentGroup)">Opnieuw proberen</button>
+      <button class="btn btn-orange" onclick="goTo('s-groups')">Andere groep</button>
+      <button class="btn" onclick="goTo('s-leaderboard')">🏆 Ranglijst</button>
+    </div>
+  </div>
+  <div class="card"><h3>Antwoorden nakijken</h3><div id="review-list"></div></div>
+</div>
+
+<div id="s-scores" class="screen">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+    <button class="btn" onclick="goTo('s-home')">← Terug</button><h2 style="margin:0">Mijn scoregeschiedenis</h2>
+  </div>
+  <div id="scores-list"></div>
+</div>
+
+<div id="s-leaderboard" class="screen">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+    <button class="btn" onclick="goTo('s-home')">← Terug</button><h2 style="margin:0">🏆 Ranglijst</h2>
+  </div>
+  <div class="lb-tabs" id="lb-tabs"></div>
+  <div class="card" id="lb-content"></div>
+</div>
+
+<div id="s-print" class="screen">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+    <button class="btn" onclick="goTo('s-home')">← Terug</button><h2 style="margin:0">📥 Oefensets downloaden</h2>
+  </div>
+  <p class="muted" style="margin-bottom:1rem">Download een printbare PDF met oefenvragen én een volledig antwoordblad voor elke groep.</p>
+  <div id="print-cards"></div>
+</div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const GC={
+  1:{name:'Pre-Écolier',q:12,t:20*60,level:'Groep 1–2 (leeftijd 4–6)',c:'#5AB027'},
+  2:{name:'Écolier',    q:16,t:25*60,level:'Groep 3–4 (leeftijd 6–8)',c:'#3B8A17'},
+  3:{name:'Benjamin',  q:20,t:30*60,level:'Groep 5–6 (leeftijd 8–10)',c:'#2D6A0F'},
+  4:{name:'Cadet',     q:24,t:40*60,level:'Groep 7–8 (leeftijd 10–12)',c:'#F07C2A'},
+  5:{name:'Junior',    q:24,t:40*60,level:'Klas 1–2 (leeftijd 12–14)',c:'#D4681A'},
+  6:{name:'Student',   q:24,t:40*60,level:'Klas 3–4 (leeftijd 14–16)',c:'#2060C8'},
+  7:{name:'Finalist',  q:24,t:40*60,level:'Klas 5–6 (leeftijd 16–18)',c:'#6B3FA0'},
+  8:{name:'Senior',    q:24,t:40*60,level:'VWO / Universiteit',c:'#1A2610'},
+};
+
+const QB={
+1:[
+  {t:'mc',q:'Een boer heeft 6 kippen en 4 koeien. Hoeveel dieren heeft hij in totaal?',o:['8','10','12','14'],a:1},
+  {t:'mc',q:'Welk getal komt na 7?',o:['6','8','9','10'],a:1},
+  {t:'open',q:'Tom heeft 3 appels. Hij krijgt er 2 bij. Hoeveel appels heeft hij nu?',a:'5'},
+  {t:'mc',q:'Welke vorm heeft 3 hoeken?',o:['Vierkant','Driehoek','Cirkel','Rechthoek'],a:1},
+  {t:'mc',q:'Hoeveel poten heeft een hond?',o:['2','4','6','8'],a:1},
+  {t:'open',q:'Er zijn 5 koekjes. Sanne eet er 2. Hoeveel koekjes zijn er nog?',a:'3'},
+  {t:'mc',q:'Wat is 2 + 2?',o:['3','4','5','6'],a:1},
+  {t:'mc',q:'Welk getal is het grootst?',o:['3','7','5','9'],a:3},
+  {t:'open',q:'Een doos heeft 4 rode en 2 blauwe ballen. Hoeveel ballen zijn er in totaal?',a:'6'},
+  {t:'mc',q:'Hoeveel vingers heb je aan twee handen?',o:['8','9','10','12'],a:2},
+  {t:'mc',q:'Piet heeft 1 snoepje. Hij krijgt er nog 3 bij. Hoeveel heeft hij nu?',o:['2','3','4','5'],a:2},
+  {t:'open',q:'Hoeveel is 3 + 3?',a:'6'},
+],
+2:[
+  {t:'mc',q:'Een boek heeft 20 bladzijden. Lisa heeft er 8 gelezen. Hoeveel moet ze nog lezen?',o:['10','12','14','15'],a:1},
+  {t:'open',q:'Hoeveel is 5 × 3?',a:'15'},
+  {t:'mc',q:'Welk getal is even?',o:['7','9','12','15'],a:2},
+  {t:'mc',q:'Een rechthoek heeft lengte 6 cm en breedte 3 cm. Wat is de omtrek?',o:['9 cm','15 cm','18 cm','21 cm'],a:2},
+  {t:'open',q:'Jan heeft 20 stickers. Hij geeft er 7 weg. Hoeveel heeft hij nog?',a:'13'},
+  {t:'mc',q:'Hoeveel minuten zijn er in een uur?',o:['30','50','60','100'],a:2},
+  {t:'mc',q:'Wat is 4 × 5?',o:['16','18','20','24'],a:2},
+  {t:'open',q:'Een trein vertrekt om 10:00 en komt aan om 10:45. Hoe lang duurt de reis in minuten?',a:'45'},
+  {t:'mc',q:'Welk getal is het kleinste?',o:['23','32','29','18'],a:3},
+  {t:'mc',q:'Een driehoek heeft hoeken van 60° en 70°. Wat is de derde hoek?',o:['40°','50°','60°','70°'],a:1},
+  {t:'open',q:'Hoeveel is 36 ÷ 4?',a:'9'},
+  {t:'mc',q:'Een zak heeft 5 rode en 3 blauwe knikkers. Hoeveel knikkers zijn er in totaal?',o:['6','7','8','9'],a:2},
+  {t:'open',q:'Wat is de helft van 18?',a:'9'},
+  {t:'mc',q:'Hoeveel dagen heeft een week?',o:['5','6','7','8'],a:2},
+  {t:'mc',q:'50 − 23 = ?',o:['27','28','29','30'],a:0},
+  {t:'open',q:'Een vierkant heeft een zijde van 4 cm. Wat is de omtrek?',a:'16'},
+],
+3:[
+  {t:'mc',q:'Een boer heeft 24 eieren. Hij legt ze in dozen van 6. Hoeveel dozen heeft hij nodig?',o:['3','4','5','6'],a:1},
+  {t:'open',q:'Lisa heeft 35 stickers. Ze geeft 13 weg. Hoeveel heeft ze nog?',a:'22'},
+  {t:'mc',q:'Wat is 7 × 8?',o:['54','56','63','64'],a:1},
+  {t:'mc',q:'Een rechthoek heeft lengte 9 cm en breedte 4 cm. Wat is de oppervlakte?',o:['26 cm²','36 cm²','34 cm²','40 cm²'],a:1},
+  {t:'open',q:'Een trein vertrekt om 8:15 en komt aan om 10:45. Hoe lang duurt de reis in minuten?',a:'150'},
+  {t:'mc',q:'Welk getal zit tussen 47 en 53?',o:['46','50','54','55'],a:1},
+  {t:'mc',q:'3 + 5 × 4 = ?',o:['32','23','35','20'],a:1},
+  {t:'open',q:'Hoeveel seconden zijn er in 2 minuten?',a:'120'},
+  {t:'mc',q:'Piet heeft €15,50. Hij geeft €6,75 uit. Hoeveel heeft hij nog?',o:['€8,75','€8,25','€9,25','€7,75'],a:0},
+  {t:'mc',q:'Een driehoek heeft hoeken van 55° en 85°. Wat is de derde hoek?',o:['30°','40°','50°','60°'],a:1},
+  {t:'open',q:'Hoeveel is 9 × 9?',a:'81'},
+  {t:'mc',q:'84 ÷ 7 = ?',o:['11','12','13','14'],a:1},
+  {t:'mc',q:'Welke figuur heeft precies 6 vlakken?',o:['Kubus','Piramide','Cilinder','Bol'],a:0},
+  {t:'open',q:'Wat is het volgende getal in de rij: 3, 6, 12, 24, __?',a:'48'},
+  {t:'mc',q:'Een klok toont 4:40. Hoeveel minuten zijn er nog tot 5:00?',o:['15','20','25','30'],a:1},
+  {t:'mc',q:'300 − 47 = ?',o:['243','253','263','273'],a:1},
+  {t:'open',q:'6 kinderen hebben elk 7 snoepjes. Hoeveel snoepjes zijn er in totaal?',a:'42'},
+  {t:'mc',q:'Wat is 25% van 60?',o:['10','12','15','20'],a:2},
+  {t:'mc',q:'Een getal verdubbeld is 26. Wat is het getal?',o:['11','12','13','14'],a:2},
+  {t:'open',q:'Hoeveel is 150 − 78?',a:'72'},
+],
+4:[
+  {t:'mc',q:'Een rechthoek heeft oppervlakte 48 cm². De breedte is 6 cm. Wat is de lengte?',o:['6 cm','7 cm','8 cm','9 cm'],a:2},
+  {t:'open',q:'Hoeveel is 13 × 13?',a:'169'},
+  {t:'mc',q:'Een winkel verkoopt 150 appels in 5 dagen. Hoeveel per dag gemiddeld?',o:['25','28','30','35'],a:2},
+  {t:'mc',q:'0,5 + 0,75 = ?',o:['1,0','1,25','1,5','0,25'],a:1},
+  {t:'open',q:'Een trein rijdt 80 km/u gedurende 2,5 uur. Hoeveel km rijdt hij?',a:'200'},
+  {t:'mc',q:'Wat is het grootste priemgetal kleiner dan 20?',o:['17','18','19','16'],a:0},
+  {t:'mc',q:'Een driehoek heeft basis 12 cm en hoogte 5 cm. Wat is de oppervlakte?',o:['30 cm²','60 cm²','17 cm²','25 cm²'],a:0},
+  {t:'open',q:'Wat is 1/4 van 240?',a:'60'},
+  {t:'mc',q:'3² + 4² = ?',o:['14','25','49','7'],a:1},
+  {t:'mc',q:'Welke breuk is het grootst?',o:['1/2','3/8','5/12','2/3'],a:3},
+  {t:'open',q:'Hoeveel seconden zijn er in 1 uur?',a:'3600'},
+  {t:'mc',q:'Een kubus heeft riblengte 5 cm. Wat is het volume?',o:['15 cm³','75 cm³','125 cm³','25 cm³'],a:2},
+  {t:'mc',q:'Het gemiddelde van 6, 10, 14 en 18 is?',o:['10','12','14','16'],a:1},
+  {t:'open',q:'Los op: 6x = 42. x = ?',a:'7'},
+  {t:'mc',q:'150% van 60 is?',o:['80','90','100','110'],a:1},
+  {t:'mc',q:'Een cirkel heeft straal 7 cm. Wat is de diameter?',o:['7 cm','14 cm','21 cm','28 cm'],a:1},
+  {t:'open',q:'Hoeveel is 48 ÷ 4 + 9 × 3?',a:'39'},
+  {t:'mc',q:'In een klas van 32 leerlingen is 25% jongen. Hoeveel meisjes zijn er?',o:['20','22','24','26'],a:2},
+  {t:'mc',q:'Wat is GEEN deler van 36?',o:['4','6','9','8'],a:3},
+  {t:'open',q:'Een rechthoek heeft omtrek 40 cm en lengte 14 cm. Wat is de breedte?',a:'6'},
+  {t:'mc',q:'Wat komt hierna: 2, 3, 5, 8, 13, 21, __?',o:['29','33','34','35'],a:2},
+  {t:'mc',q:'Een uur en 20 minuten voor 4:30 is?',o:['2:50','3:00','3:10','3:20'],a:2},
+  {t:'open',q:'Hoeveel is 3³ × 2?',a:'54'},
+  {t:'mc',q:'Een zak heeft 5 rode en 7 blauwe ballen. Kans op rood pakken?',o:['1/5','5/12','7/12','1/2'],a:1},
+],
+5:[
+  {t:'mc',q:'Vereenvoudig: 36/48',o:['1/2','2/3','3/4','4/6'],a:2},
+  {t:'open',q:'Een auto rijdt 90 km/u. Hoe lang duurt een rit van 270 km? (in minuten)',a:'180'},
+  {t:'mc',q:'Wat is 18% van 350?',o:['56','63','70','77'],a:1},
+  {t:'mc',q:'Los op: 4x + 9 = 29. x = ?',o:['3','4','5','6'],a:2},
+  {t:'open',q:'Wat is het KGV van 6 en 8?',a:'24'},
+  {t:'mc',q:'Een cilinder heeft straal 4 cm en hoogte 8 cm. Volume? (π ≈ 3)',o:['96 cm³','192 cm³','384 cm³','48 cm³'],a:1},
+  {t:'mc',q:'Welk getal is een kwadraat?',o:['50','81','75','98'],a:1},
+  {t:'open',q:'Hoeveel is (−5) × (−6)?',a:'30'},
+  {t:'mc',q:'Als 35% van een getal 70 is, wat is het getal?',o:['150','180','200','220'],a:2},
+  {t:'mc',q:'De som van de binnenhoeken van een vijfhoek is?',o:['360°','450°','540°','720°'],a:2},
+  {t:'open',q:'Wat is de GGD van 24 en 36?',a:'12'},
+  {t:'mc',q:'Een recept gebruikt 3/4 kopje bloem voor 6 koekjes. Voor 18 koekjes?',o:['1,5 kopje','2 kopjes','2,25 kopjes','3 kopjes'],a:2},
+  {t:'mc',q:'Wat is gelijk aan 0,75?',o:['3/5','3/4','2/3','7/10'],a:1},
+  {t:'open',q:'Hoeveel is 6! (6 faculteit)?',a:'720'},
+  {t:'mc',q:'Een vierkant vergroot zodat elke zijde 3× zo groot wordt. De oppervlakte wordt?',o:['3× zo groot','6× zo groot','9× zo groot','12× zo groot'],a:2},
+  {t:'mc',q:'−8 + (−4) + 15 = ?',o:['3','−3','7','−7'],a:0},
+  {t:'open',q:'Los op: 3(x + 5) = 27. x = ?',a:'4'},
+  {t:'mc',q:'Een rechthoekige driehoek heeft rechthoekszijden 8 en 15. De schuine zijde is?',o:['17','19','21','23'],a:0},
+  {t:'mc',q:'Hoeveel priemgetallen zijn er tussen 20 en 40?',o:['3','4','5','6'],a:1},
+  {t:'open',q:'Hoeveel is 1,5 × 1,5?',a:'2.25'},
+  {t:'mc',q:'Een jas kost €90 na 25% korting. Wat was de oorspronkelijke prijs?',o:['€112','€118','€120','€125'],a:2},
+  {t:'mc',q:'Wat is de mediaan van: 4, 9, 3, 7, 6?',o:['4','6','7','9'],a:1},
+  {t:'open',q:'Hoeveel is 5³?',a:'125'},
+  {t:'mc',q:'Twee hoeken van een driehoek zijn 65° en 75°. De derde is?',o:['30°','40°','50°','60°'],a:1},
+],
+6:[
+  {t:'mc',q:'Een trein rijdt 450 km met snelheid 90 km/u. Hoe lang? (uur)',o:['4','5','6','7'],a:1},
+  {t:'open',q:'Hoeveel is de vierkantswortel van 225?',a:'15'},
+  {t:'mc',q:'Ontbind: (x + 4)(x − 3)',o:['x²+x−12','x²−x+12','x²+7x−12','x²+x+12'],a:0},
+  {t:'mc',q:'Een doos bevat 6 rode, 4 blauwe en 2 groene ballen. P(niet rood) = ?',o:['1/2','6/12','2/3','1/6'],a:0},
+  {t:'open',q:'Los op: 5x − 8 = 3x + 12. x = ?',a:'10'},
+  {t:'mc',q:'Het volume van een kubus met riblengte 7 cm is?',o:['49 cm³','147 cm³','343 cm³','98 cm³'],a:2},
+  {t:'mc',q:'Hoeveel is 2⁶?',o:['12','32','64','128'],a:2},
+  {t:'open',q:'Wat is 2/5 + 3/7? (als decimaal, 2 cijfers achter de komma)',a:'0.83'},
+  {t:'mc',q:'Het gemiddelde van 7 getallen is 9. Hun som is?',o:['54','63','72','81'],a:1},
+  {t:'mc',q:'In een 30−60−90 driehoek is de schuine zijde 14. De kortste zijde is?',o:['5','6','7','8'],a:2},
+  {t:'open',q:'Hoeveel is 20% van 450?',a:'90'},
+  {t:'mc',q:'Welke uitdrukking is gelijk aan x² − 16?',o:['(x−4)²','(x+4)(x−4)','(x−16)(x+1)','x(x−16)'],a:1},
+  {t:'mc',q:'Een kaart heeft schaal 1:25.000. 4 cm op de kaart is hoeveel km?',o:['0,5 km','1 km','1,5 km','2 km'],a:1},
+  {t:'open',q:'Hoeveel is √196?',a:'14'},
+  {t:'mc',q:'De richtingscoëfficiënt van een lijn door (0,3) en (4,11) is?',o:['2','3','4','8'],a:0},
+  {t:'mc',q:'Hoeveel diagonalen heeft een zeshoek?',o:['6','7','8','9'],a:3},
+  {t:'open',q:'Hoeveel is 5/6 ÷ 1/3? (als decimaal)',a:'2.5'},
+  {t:'mc',q:'Vereenvoudig: 4x + 6y − 2x + 3y',o:['2x+9y','6x+9y','2x+3y','6x+3y'],a:0},
+  {t:'mc',q:'De GGD van 72 en 96 is?',o:['12','18','24','36'],a:2},
+  {t:'open',q:'Hoeveel is 0,2³? (als decimaal)',a:'0.008'},
+  {t:'mc',q:'Een getal met 40% verhoogd geeft 98. Het getal is?',o:['60','65','70','75'],a:2},
+  {t:'mc',q:'Hoeveel priemgetallen zijn er kleiner dan 30?',o:['8','9','10','11'],a:2},
+  {t:'open',q:'Los op: x² = 121. x = (positief antwoord)',a:'11'},
+  {t:'mc',q:'De buitenhoek van een regelmatige negenhoek is?',o:['30°','36°','40°','45°'],a:2},
+],
+7:[
+  {t:'mc',q:'Los op: x² − 7x + 10 = 0. Kleinste oplossing?',o:['1','2','3','4'],a:1},
+  {t:'open',q:'Hoeveel is log₂(64)?',a:'6'},
+  {t:'mc',q:'Een meetkundige rij begint met 2, 6, 18... Wat is de 6e term?',o:['162','486','324','54'],a:1},
+  {t:'mc',q:'cos(0°) = ?',o:['0','1/2','1','√2/2'],a:2},
+  {t:'open',q:'Los op: 3x + 2y = 16 en x = 4. y = ?',a:'2'},
+  {t:'mc',q:'De afgeleide van 4x³ − 3x is?',o:['12x²','12x²−3','4x²−3','12x³−3'],a:1},
+  {t:'mc',q:'Hoeveel manieren zijn er om 5 letters te rangschikken uit ABCDE zonder herhaling?',o:['20','60','120','240'],a:2},
+  {t:'open',q:'Hoeveel is de som van de eerste 12 positieve gehele getallen?',a:'78'},
+  {t:'mc',q:'De vergelijking van een cirkel is x² + y² = 49. De straal is?',o:['7','14','49','√49'],a:0},
+  {t:'mc',q:'Welke is de primitieve van 3x²?',o:['6x','x³+C','3x³+C','x²+C'],a:1},
+  {t:'open',q:'Hoeveel is (3²)³?',a:'729'},
+  {t:'mc',q:'De binomiaalcoëfficiënt C(7,3) = ?',o:['21','35','42','210'],a:1},
+  {t:'mc',q:'sin(30°) = ?',o:['0','1/2','√2/2','√3/2'],a:1},
+  {t:'open',q:'Hoeveel is 8! ÷ 6!?',a:'56'},
+  {t:'mc',q:'De rij 1 + 1/3 + 1/9 + ... convergeert naar?',o:['1,2','1,5','1,8','2'],a:1},
+  {t:'mc',q:'De modulus van het complexe getal 5 + 12i is?',o:['5','12','13','17'],a:2},
+  {t:'open',q:'Los op: 3^x = 243. x = ?',a:'5'},
+  {t:'mc',q:'Hoeveel priemgetallen zijn er kleiner dan 50?',o:['13','14','15','16'],a:2},
+  {t:'mc',q:'De oppervlakte van een driehoek met hoekpunten (0,0), (6,0), (0,4) is?',o:['10','12','14','24'],a:1},
+  {t:'open',q:'Hoeveel is de som van de binnenhoeken van een twaalfhoek?',a:'1800'},
+  {t:'mc',q:'Als f(x) = x³ − 9x, dan f(−2) = ?',o:['−10','10','−26','26'],a:0},
+  {t:'mc',q:'Het rekenkundig gemiddelde van 3, 6, 9, 12, 15 is?',o:['7','8','9','10'],a:2},
+  {t:'open',q:'Hoeveel is √(9 × 49)?',a:'21'},
+  {t:'mc',q:'Hoeveel reële oplossingen heeft x² + 4 = 0?',o:['0','1','2','oneindig'],a:0},
+],
+8:[
+  {t:'mc',q:'Los op: x² − 8x + 15 = 0. Grotere oplossing?',o:['3','4','5','6'],a:2},
+  {t:'open',q:'Hoeveel is log₃(81)?',a:'4'},
+  {t:'mc',q:'Een meetkundige rij heeft eerste term 5 en reden 3. Wat is de 5e term?',o:['135','405','45','15'],a:1},
+  {t:'mc',q:'tan(60°) = ?',o:['1','√2','√3','2'],a:2},
+  {t:'open',q:'Bereken de discriminant van 2x² − 5x + 3 = 0.',a:'1'},
+  {t:'mc',q:'De tweede afgeleide van f(x) = x⁴ − 3x² is?',o:['4x³−6x','12x²−6','4x²−6x','x³−3x'],a:1},
+  {t:'mc',q:'Hoeveel combinaties zijn er van 10 voorwerpen, 3 tegelijk?',o:['30','90','120','720'],a:2},
+  {t:'open',q:'Hoeveel is de som van de eerste 15 positieve gehele getallen?',a:'120'},
+  {t:'mc',q:'Een parabool heeft vergelijking y = x² − 4x + 3. Het minimum is bij x = ?',o:['1','2','3','4'],a:1},
+  {t:'mc',q:'Welke is de primitieve van sin(x)?',o:['cos(x)+C','−cos(x)+C','−sin(x)+C','cos(x)−C'],a:1},
+  {t:'open',q:'Hoeveel is (2⁴)³ ÷ 2⁸?',a:'16'},
+  {t:'mc',q:'De binomiaalcoëfficiënt C(8,3) = ?',o:['28','56','84','168'],a:1},
+  {t:'mc',q:'cos(60°) = ?',o:['0','1/2','√3/2','1'],a:1},
+  {t:'open',q:'Hoeveel is 9! ÷ 7!?',a:'72'},
+  {t:'mc',q:'De rij Σ(1/2)ⁿ voor n=0 tot ∞ convergeert naar?',o:['1','1,5','2','2,5'],a:2},
+  {t:'mc',q:'De modulus van het complexe getal 8 + 15i is?',o:['15','17','23','√289'],a:1},
+  {t:'open',q:'Los op: 4^x = 256. x = ?',a:'4'},
+  {t:'mc',q:'Hoeveel priemgetallen zijn er kleiner dan 100?',o:['23','24','25','26'],a:2},
+  {t:'mc',q:'De oppervlakte van een driehoek met hoekpunten (0,0), (8,0), (3,6) is?',o:['18','24','27','48'],a:1},
+  {t:'open',q:'Hoeveel is de som van de binnenhoeken van een vijftienzijdige veelhoek?',a:'2340'},
+  {t:'mc',q:'Als f(x) = 2x³ − 12x, dan f\'(x) = 0 bij x = ?',o:['±1','±2','±3','±4'],a:1},
+  {t:'mc',q:'Het harmonisch gemiddelde van 2 en 8 is?',o:['3','3,2','4','5'],a:1},
+  {t:'open',q:'Hoeveel is √(25 × 64)?',a:'40'},
+  {t:'mc',q:'Hoeveel reële oplossingen heeft x² + 2x + 5 = 0?',o:['0','1','2','oneindig'],a:0},
+],
+};
+
+let users={},currentUser=null,currentGroup=null;
+let questions=[],qIdx=0,answers=[],timerInt=null,timeLeft=0;
+function loadData(){try{users=JSON.parse(localStorage.getItem('ko_v3')||'{}');}catch(e){users={};}}
+function saveData(){localStorage.setItem('ko_v3',JSON.stringify(users));}
+loadData();
+
+function toggleRef(){
+  const panel=document.getElementById('ref-panel');
+  const btn=document.querySelector('.ref-toggle');
+  if(!panel) return;
+  const isHidden=panel.style.display==='none';
+  panel.style.display=isHidden?'block':'none';
+  btn.textContent=isHidden?'📋 Verberg groepsindeling referentie':'📋 Toon groepsindeling referentie';
+}
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='s-groups') renderGroups();
+  if(id==='s-leaderboard') renderLeaderboard(users[currentUser]?.group||1);
+  if(id==='s-scores') renderScores();
+  if(id==='s-print') renderPrint();
+  if(id==='s-home') refreshHome();
+}
+
+function showTab(t){
+  document.getElementById('form-login').style.display=t==='login'?'block':'none';
+  document.getElementById('form-reg').style.display=t==='reg'?'block':'none';
+  document.getElementById('tab-login').className='auth-tab'+(t==='login'?' active':'');
+  document.getElementById('tab-reg').className='auth-tab'+(t==='reg'?' active':'');
+}
+
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  if(!u||!p){showErr('l-err','Vul alle velden in.');return;}
+  if(!users[u]||users[u].password!==p){showErr('l-err','Gebruikersnaam of wachtwoord onjuist.');return;}
+  document.getElementById('l-err').style.display='none';
+  currentUser=u; showHome();
+}
+function doRegister(){
+  const name=document.getElementById('r-name').value.trim();
+  const u=document.getElementById('r-user').value.trim();
+  const p=document.getElementById('r-pass').value;
+  const g=document.getElementById('r-group').value;
+  if(!name||!u||!p||!g){showErr('r-err','Vul alle velden in.');return;}
+  if(u.length<3){showErr('r-err','Gebruikersnaam moet minimaal 3 tekens zijn.');return;}
+  if(p.length<4){showErr('r-err','Wachtwoord moet minimaal 4 tekens zijn.');return;}
+  if(users[u]){showErr('r-err','Deze gebruikersnaam is al bezet.');return;}
+  users[u]={name,password:p,group:parseInt(g),scores:[]};
+  saveData(); currentUser=u; showHome();
+}
+function doLogout(){clearInterval(timerInt);currentUser=null;goTo('s-welcome');}
+function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block';}
+function showHome(){goTo('s-home');}
+
+function refreshHome(){
+  if(!currentUser)return;
+  const ud=users[currentUser];
+  const cfg=GC[ud.group];
+  document.getElementById('home-name').textContent=ud.name;
+  document.getElementById('home-sub').textContent=`Groep ${ud.group} — ${cfg.name} · ${cfg.level}`;
+  const sc=ud.scores;
+  document.getElementById('st-tests').textContent=sc.length;
+  if(sc.length){
+    const best=Math.max(...sc.map(s=>s.pct));
+    const avg=Math.round(sc.reduce((a,s)=>a+s.pct,0)/sc.length);
+    document.getElementById('st-best').textContent=best+'%';
+    document.getElementById('st-avg').textContent=avg+'%';
+  }else{document.getElementById('st-best').textContent='—';document.getElementById('st-avg').textContent='—';}
+  const g=ud.group;
+  const inG=Object.values(users).filter(u=>u.group===g&&u.scores.length>0);
+  if(inG.length&&sc.length){
+    const myBest=Math.max(...sc.map(s=>s.pct));
+    const sorted=inG.map(u=>Math.max(...u.scores.map(s=>s.pct))).sort((a,b)=>b-a);
+    const rank=sorted.findIndex(s=>s===myBest)+1;
+    document.getElementById('st-rank').textContent=rank?'#'+rank:'—';
+  }else{document.getElementById('st-rank').textContent='—';}
+}
+
+function renderGroups(){
+  const grid=document.getElementById('group-grid');
+  grid.innerHTML='';
+  [1,2,3,4,5,6,7,8].forEach(g=>{
+    const cfg=GC[g];
+    const isMine=currentUser&&users[currentUser].group===g;
+    const d=document.createElement('div');
+    d.className='group-btn'+(isMine?' sel':'');
+    d.innerHTML=`<div class="group-num" style="color:${cfg.c}">G${g}</div><div class="group-kname" style="color:${cfg.c}">${cfg.name}</div><div class="group-info">${cfg.level}</div><div class="group-info">${cfg.q} vr · ${cfg.t/60} min</div>`;
+    d.onclick=()=>startTest(g);
+    grid.appendChild(d);
+  });
+}
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function startTest(g){
+  clearInterval(timerInt);
+  currentGroup=g;
+  const cfg=GC[g];
+  questions=shuffle([...QB[g]]).slice(0,cfg.q);
+  qIdx=0; answers=new Array(cfg.q).fill(null); timeLeft=cfg.t;
+  goTo('s-test');
+  document.getElementById('test-label').textContent=`Groep ${g} — ${cfg.name} · ${cfg.q} vragen · ${cfg.t/60} min`;
+  startTimer(); renderQ();
+}
+
+function startTimer(){
+  updateTimer();
+  timerInt=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerInt);finishTest();}},1000);
+}
+function updateTimer(){
+  const m=Math.floor(timeLeft/60),s=timeLeft%60;
+  const pct=(timeLeft/GC[currentGroup].t)*100;
+  document.getElementById('timer-txt').textContent=`${m}:${String(s).padStart(2,'0')}`;
+  const fill=document.getElementById('timer-fill');
+  fill.style.width=pct+'%';
+  fill.className='timer-fill'+(pct<25?' danger':pct<50?' warn':'');
+}
+
+function renderQ(){
+  const q=questions[qIdx];
+  const cfg=GC[currentGroup];
+  document.getElementById('q-badge').textContent=`Vraag ${qIdx+1} van ${cfg.q}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-feedback').style.display='none';
+  document.getElementById('btn-next').textContent=qIdx===cfg.q-1?'Afronden ✓':'Volgende →';
+  const pw=document.getElementById('prog-wrap');
+  pw.innerHTML='';
+  questions.forEach((_,i)=>{const d=document.createElement('div');d.className='prog-dot'+(i<qIdx?' done':i===qIdx?' curr':'');pw.appendChild(d);});
+  const opts=document.getElementById('q-opts');
+  const openD=document.getElementById('q-open');
+  opts.innerHTML=''; openD.style.display='none';
+  if(q.t==='mc'){
+    ['A','B','C','D'].forEach((lbl,i)=>{
+      const b=document.createElement('button');
+      b.className='opt'+(answers[qIdx]===i?' selected':'');
+      b.innerHTML=`<span class="opt-lbl">${lbl}</span>${q.o[i]}`;
+      b.onclick=()=>selectOpt(i);
+      opts.appendChild(b);
+    });
+  }else{
+    openD.style.display='block';
+    const inp=document.getElementById('open-ans');
+    inp.value=answers[qIdx]||'';
+    setTimeout(()=>inp.focus(),100);
+    inp.onkeydown=e=>{if(e.key==='Enter')nextQ();};
+  }
+}
+
+function selectOpt(i){
+  answers[qIdx]=i;
+  document.querySelectorAll('.opt').forEach((b,idx)=>{
+    b.className='opt'+(idx===i?' selected':'');
+    const lbl=b.querySelector('.opt-lbl');
+    if(lbl){lbl.style.background=idx===i?'var(--green)':'';lbl.style.color=idx===i?'#fff':'';}
+  });
+}
+
+function nextQ(){
+  const q=questions[qIdx];
+  if(q.t==='open') answers[qIdx]=document.getElementById('open-ans').value.trim();
+  if(answers[qIdx]===null||answers[qIdx]===''){
+    const fb=document.getElementById('q-feedback');
+    fb.textContent='Geef eerst een antwoord voordat je verdergaat.';
+    fb.style.display='block'; return;
+  }
+  const cfg=GC[currentGroup];
+  if(qIdx<cfg.q-1){qIdx++;renderQ();}else finishTest();
+}
+
+function abandonTest(){
+  if(confirm('Wil je stoppen? Je voortgang gaat verloren.')){clearInterval(timerInt);goTo('s-home');}
+}
+
+function finishTest(){
+  clearInterval(timerInt);
+  const cfg=GC[currentGroup];
+  let score=0;
+  questions.forEach((q,i)=>{
+    if(q.t==='mc'){if(answers[i]===q.a)score++;}
+    else{if(String(answers[i]||'').toLowerCase().trim()===String(q.a).toLowerCase().trim())score++;}
+  });
+  const pct=Math.round((score/cfg.q)*100);
+  if(currentUser){
+    users[currentUser].scores.push({date:new Date().toLocaleDateString('nl-NL'),group:currentGroup,kname:cfg.name,score,total:cfg.q,pct,time:cfg.t-timeLeft});
+    saveData();
+  }
+  showResult(score,cfg.q,pct);
+}
+
+function showResult(score,total,pct){
+  goTo('s-result');
+  document.getElementById('res-score').textContent=score;
+  document.getElementById('res-sub').textContent='van de '+total;
+  let grade,msg,emoji;
+  if(pct>=85){grade='Uitstekend!';msg='Geweldig! Je bent heel goed voorbereid voor het Kangoeroe examen!';emoji='🏆';}
+  else if(pct>=70){grade='Goed gedaan!';msg='Heel goed resultaat! Nog een beetje oefenen en je bent er klaar voor.';emoji='🌟';}
+  else if(pct>=50){grade='Knappe poging!';msg='Aardig resultaat. Blijf oefenen om je score te verbeteren!';emoji='👍';}
+  else{grade='Doorzetten!';msg='Geef niet op! Elke keer dat je oefent word je beter. Probeer het nog eens!';emoji='💪';}
+  document.getElementById('res-grade').textContent=emoji+' '+grade;
+  document.getElementById('res-msg').textContent=msg;
+  const rv=document.getElementById('review-list');
+  rv.innerHTML='';
+  questions.forEach((q,i)=>{
+    const ua=String(answers[i]||'').toLowerCase().trim();
+    const ok=q.t==='mc'?answers[i]===q.a:ua===String(q.a).toLowerCase().trim();
+    const userAns=q.t==='mc'?(answers[i]!==null?q.o[answers[i]]:'Geen antwoord'):(answers[i]||'Geen antwoord');
+    const correctAns=q.t==='mc'?q.o[q.a]:q.a;
+    const div=document.createElement('div');
+    div.className='review-item';
+    div.innerHTML=`<div class="review-q">V${i+1}: ${q.q}</div><div class="review-ans"><span>Jouw antwoord: <strong style="color:${ok?'var(--green)':'var(--red)'}">${userAns}</strong>${!ok?`<span class="muted"> · Goed: <strong style="color:var(--green)">${correctAns}</strong></span>`:''}</span><span style="font-size:16px">${ok?'✅':'❌'}</span></div>`;
+    rv.appendChild(div);
+  });
+}
+
+function renderScores(){
+  const list=document.getElementById('scores-list');
+  list.innerHTML='';
+  if(!currentUser){return;}
+  const sc=[...users[currentUser].scores].reverse();
+  if(!sc.length){list.innerHTML='<div class="card"><p class="muted">Nog geen toetsen gemaakt. Ga oefenen! 🦘</p></div>';return;}
+  sc.forEach(s=>{
+    const badge=s.pct>=85?'badge-green':s.pct>=50?'badge-orange':'badge-red';
+    const mins=Math.floor(s.time/60),secs=s.time%60;
+    const div=document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<div class="hist-row"><div><div style="font-size:15px;font-weight:800">${s.date} — Groep ${s.group} (${s.kname||''})</div><div class="muted">Tijd: ${mins}m ${secs}s</div></div><div style="text-align:right"><div style="font-family:'Baloo 2',cursive;font-size:1.5rem;font-weight:800;color:var(--green)">${s.score}/${s.total}</div><span class="badge ${badge}">${s.pct}%</span></div></div>`;
+    list.appendChild(div);
+  });
+}
+
+function renderLeaderboard(activeG){
+  const tabs=document.getElementById('lb-tabs');
+  tabs.innerHTML='';
+  [1,2,3,4,5,6,7,8].forEach(g=>{
+    const cfg=GC[g];
+    const t=document.createElement('button');
+    t.className='lb-tab'+(g===activeG?' active':'');
+    t.innerHTML=`G${g} <span style="font-weight:400;font-size:10px">${cfg.name}</span>`;
+    t.onclick=()=>renderLeaderboard(g);
+    tabs.appendChild(t);
+  });
+  const content=document.getElementById('lb-content');
+  const players=Object.entries(users)
+    .filter(([,u])=>u.group===activeG&&u.scores.length>0)
+    .map(([uname,u])=>({name:u.name,uname,best:Math.max(...u.scores.map(s=>s.pct)),tests:u.scores.length}))
+    .sort((a,b)=>b.best-a.best);
+  if(!players.length){content.innerHTML=`<p class="muted">Nog geen scores voor Groep ${activeG}. Wees de eerste! 🦘</p>`;return;}
+  content.innerHTML='';
+  players.forEach((p,i)=>{
+    const rankClass=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    const isSelf=currentUser&&p.uname===currentUser;
+    const row=document.createElement('div');
+    row.className='lb-row'+(isSelf?' lb-self':'');
+    row.innerHTML=`<div class="lb-rank ${rankClass}">${medal||i+1}</div><div class="lb-name">${p.name}${isSelf?'<span class="badge badge-green" style="margin-left:6px">Jij</span>':''}</div><div class="lb-score">${p.best}%</div><div class="muted" style="font-size:12px;min-width:55px;text-align:right">${p.tests} toets${p.tests!==1?'en':''}</div>`;
+    content.appendChild(row);
+  });
+}
+
+function renderPrint(){
+  const pc=document.getElementById('print-cards');
+  pc.innerHTML='';
+  [1,2,3,4,5,6,7,8].forEach(g=>{
+    const cfg=GC[g];
+    const div=document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><h3 style="margin:0">Groep ${g} — ${cfg.name}</h3><p class="muted">${cfg.q} vragen · ${cfg.t/60} minuten · met antwoordblad · PDF</p></div><button class="btn btn-primary" onclick="downloadPDF(${g})">📥 Download PDF</button></div>`;
+    pc.appendChild(div);
+  });
+}
+
+function downloadPDF(g){
+  const {jsPDF}=window.jspdf;
+  const cfg=GC[g];
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const qs=QB[g];
+  doc.setFillColor(45,106,15);
+  doc.rect(0,0,210,20,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');doc.setFontSize(13);
+  doc.text(`KangaOefening  —  Groep ${g}: ${cfg.name}`,15,12);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');
+  doc.text(`${cfg.q} vragen  ·  ${cfg.t/60} minuten  ·  kangaoefening.nl`,145,12);
+  doc.setTextColor(0,0,0);
+  let y=28;
+  qs.forEach((q,i)=>{
+    if(y>265){doc.addPage();y=20;}
+    doc.setFontSize(11);doc.setFont('helvetica','bold');
+    const qLines=doc.splitTextToSize(`${i+1}. ${q.q}`,180);
+    doc.text(qLines,15,y);y+=qLines.length*5.5+2;
+    doc.setFont('helvetica','normal');doc.setFontSize(10);
+    if(q.t==='mc'){
+      q.o.forEach((opt,oi)=>{if(y>272){doc.addPage();y=20;}doc.text(`   ${String.fromCharCode(65+oi)}) ${opt}`,15,y);y+=5;});
+    }else{
+      doc.setTextColor(130,130,130);doc.text('   Antwoord: ___________________________',15,y);y+=5;doc.setTextColor(0,0,0);
+    }
+    y+=5;
+  });
+  doc.addPage();y=20;
+  doc.setFillColor(45,106,15);doc.rect(0,0,210,20,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(13);
+  doc.text(`Antwoordblad  —  Groep ${g}: ${cfg.name}`,15,12);
+  doc.setTextColor(0,0,0);y=28;doc.setFontSize(10);
+  qs.forEach((q,i)=>{
+    const col=i%2,row=Math.floor(i/2);
+    const cx=col===0?15:110,cy=y+row*8;
+    if(cy>275){doc.addPage();y=20;}
+    const ans=q.t==='mc'?`${String.fromCharCode(65+q.a)}) ${q.o[q.a]}`:String(q.a);
+    doc.setFont('helvetica','bold');doc.text(`${i+1}.`,cx,cy);
+    doc.setFont('helvetica','normal');
+    const lines=doc.splitTextToSize(ans,85);
+    doc.text(lines[0],cx+8,cy);
+  });
+  doc.save(`KangaOefening_Groep${g}_${cfg.name}.pdf`);
+}
+</script>
+</body>
+</html>
